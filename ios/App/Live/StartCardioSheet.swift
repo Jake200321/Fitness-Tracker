@@ -82,9 +82,9 @@ struct StartCardioSheet: View {
 
     private var statusLine: String {
         switch monitor.status {
-        case .connected: monitor.isLive ? "Connected · sharing heart rate" : "Connected · waiting for a reading"
+        case .connected: monitor.isLive ? "Connected · sharing heart rate" : (monitor.issue ?? "Connected · waiting for a reading")
         case .connecting: "Connecting…"
-        case .searching: "Looking… turn on Share heart rate in Google Health"
+        case .searching: monitor.issue ?? "Looking… turn on Share heart rate in Google Health"
         case .bluetoothOff: "Turn Bluetooth on to see live heart rate"
         case .notAllowed: "Allow Bluetooth for NeonLift in Settings"
         case .off: "Not connected"
