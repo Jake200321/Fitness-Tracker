@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import SwiftData
 @testable import NeonLift
 
 private let cal: Calendar = {
@@ -126,4 +127,41 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date {
     let b = try WebBackup.parse(Data(json.utf8))
     #expect(abs(b.sessions[0].weightKg - 100) < 0.01)
     #expect(abs(b.weights[0].kg - 82.37) < 0.01)
+}
+
+@Test func cloudDatesRoundTripPostgresTimestamps() {
+    let d = CloudDate.date("2026-12-01T08:15:30.123456+00:00")
+    #expect(d != nil)
+    #expect(CloudDate.string(d!) == "2026-12-01T08:15:30.123Z")
+    #expect(CloudDate.date("2026-12-01T08:15:30+00:00") != nil)
+    #expect(CloudDate.date("2026-12-01T08:15:30.123Z").map { CloudDate.same($0, d!) } == true)
+}
+
+@Test func cloudFingerprintChangesOnlyWithTheRow() {
+    let a = CloudBodyweightRow(id: UUID(), date: "2026-12-01T08:00:00.000Z", kg: 75.9, source: "manual")
+    var b = a
+    #expect(CloudSync.fingerprint(a) == CloudSync.fingerprint(b))
+    b.kg = 76
+    #expect(CloudSync.fingerprint(a) != CloudSync.fingerprint(b))
+}
+
+@MainActor @Test func webImportSkipsEmptyExercisesAndMatchesCurls() throws {
+    let container = try ModelContainer(for: Schema(NeonLiftSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    let context = container.mainContext
+    Seed.insertDefaults(context)
+    let json = """
+    {"unit":"kg",
+     "exercises":[{"id":"a","name":"Curls"},{"id":"b","name":"77.5"},{"id":"c","name":"Incline bench"}],
+     "sessions":[{"exerciseId":"a","date":"2026-09-01","weight":17.5,"reps":10,"sets":3},
+                 {"exerciseId":"c","date":"2026-09-02","weight":50,"reps":8,"sets":3}],
+     "bodyweight":[]}
+    """
+    let r = try BackupImporter.importData(Data(json.utf8), into: context)
+    #expect(r.sessions == 2)
+    #expect(r.newExercises == 1) // Incline bench; Curls went to Bicep Curl, 77.5 was skipped
+    let names = try context.fetch(FetchDescriptor<Exercise>()).map(\.name)
+    #expect(!names.contains("77.5"))
+    #expect(!names.contains("Curls"))
+    let curl = try context.fetch(FetchDescriptor<Exercise>()).first { $0.name == "Bicep Curl" }
+    #expect(curl?.entries?.count == 1)
 }

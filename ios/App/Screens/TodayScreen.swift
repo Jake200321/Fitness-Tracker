@@ -7,6 +7,7 @@ struct TodayScreen: View {
     @Query(sort: \WorkoutGroup.order) private var groups: [WorkoutGroup]
     @Query(sort: \CardioSession.date, order: .reverse) private var cardio: [CardioSession]
     @Query private var entries: [Entry] // keeps the week panels live as sessions land
+    @Environment(Cloud.self) private var cloud
     @AppStorage(Prefs.unit) private var unitRaw = "kg"
     @AppStorage(Prefs.resetWeekday) private var resetWeekday = 2
     @AppStorage(Prefs.radarHidden) private var radarHidden = ""
@@ -26,10 +27,11 @@ struct TodayScreen: View {
                     .buttonStyle(LineupPressStyle(.primary))
                     .padding(.bottom, 6)
                 trendPanel
+                ProgressPanel(unit: unit)
                 weekPanel
                 upNextPanel
                 cardioPanel
-                Text("Your data stays on this phone.")
+                Text(cloud.isSignedIn ? "Synced to your NeonLift account." : "Your data stays on this phone.")
                     .lineupFont(.footnote).foregroundStyle(LineupColor.inkMuted)
                     .padding(.top, 4)
             }
@@ -45,6 +47,7 @@ struct TodayScreen: View {
                 }
             }
             .navigationDestination(for: CardioSession.self) { CardioDetail(session: $0) }
+            .navigationDestination(for: Exercise.self) { ExerciseDetail(exercise: $0) }
         }
         .sheet(isPresented: $showLogWeight) { LogWeightSheet() }
         .sheet(isPresented: $showSettings) { SettingsSheet() }

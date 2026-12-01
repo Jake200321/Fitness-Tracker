@@ -72,6 +72,8 @@ final class Exercise {
     /// Starting weight (weight × reps) or the load carried (ball, sandbag), in kg. 0 = none / bodyweight.
     var loadKg: Double = 0
     var order: Int = 0
+    /// Shown in Progress on Today. If none are picked, Today shows your most-logged lifts.
+    var onToday: Bool = false
     var group: WorkoutGroup?
     @Relationship(deleteRule: .cascade, inverse: \Entry.exercise)
     var entries: [Entry]? = []
@@ -107,6 +109,9 @@ final class Entry {
     var exercise: Exercise?
     var workout: Workout?
 
+    /// An empty entry, filled in from the cloud.
+    init(cloudID: UUID) { self.id = cloudID }
+
     init(date: Date, exercise: Exercise, weightKg: Double = 0, reps: Int = 0, sets: Int = 0, seconds: Double = 0) {
         self.date = date
         self.exercise = exercise
@@ -127,6 +132,9 @@ final class Workout {
     var groupName: String = ""
     @Relationship(deleteRule: .nullify, inverse: \Entry.workout)
     var entries: [Entry]? = []
+
+    /// An empty workout, filled in from the cloud.
+    init(cloudID: UUID) { self.id = cloudID }
 
     init(startedAt: Date, group: WorkoutGroup) {
         self.startedAt = startedAt

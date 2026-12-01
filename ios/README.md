@@ -13,7 +13,25 @@ Liquid Glass panels, one big number per screen. Design: the "NeonLift Redesign" 
   logged by hand. **Start cardio** records a live session with your heart rate on the Dynamic Island.
 - **Settings**: sky (Auto, Clean, Dawn, Onshore, Sundown, Night), kg or lbs, Apple Health, backup export and import.
 
-Data stays on the phone (SwiftData). Weights are stored in kg, distances in metres, times in seconds.
+Data lives on the phone (SwiftData) and, once you sign in, in your NeonLift account too (Supabase). Weights are
+stored in kg, distances in metres, times in seconds.
+
+## Account and cloud sync
+
+- **Supabase project:** Fitness-Tracker (`yccztpwsvjbltjygcmfq`, Sydney) in the jakescottt_ org (jake@scottsclan.com).
+  Tables and security are in `../supabase/migrations/`: one table per app model, each row owned by the signed-in
+  user (`user_id default auth.uid()`), row-level security so you only ever see your own rows, and
+  `delete_my_account()` for Settings → Account → Delete account.
+- **Sign up / log in:** email and password (`App/Cloud/AuthScreen.swift`). The confirmation and reset-password emails
+  link to `neonlift://auth-callback`, which opens the app signed in, so open them on the iPhone.
+- **Sync** (`App/Cloud/CloudSync.swift`): every record keeps its app UUID in the cloud. A couple of seconds after any
+  change, and whenever the app opens, NeonLift sends up what changed and brings down what changed elsewhere. Deletes
+  are kept as `deleted = true`. The first sync on a new phone merges its default groups into the account's.
+- **Keys:** the app only has the URL and the publishable key (in `project.yml`), which are safe to ship because of
+  row-level security. The secret key stays in the Supabase dashboard; never put it in the app.
+- No Vercel yet: the app talks to Supabase directly. Vercel comes in if there's a web version or server-only work.
+
+Debug: `-noCloud` runs without the account; `-importBackup <path>` imports a backup file at launch (simulator).
 
 ## Build and run
 

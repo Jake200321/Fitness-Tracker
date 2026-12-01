@@ -65,6 +65,8 @@ struct LogWeightSheet: View {
             context.insert(BodyweightEntry(date: date, kg: kg))
         }
         try? context.save()
+        let (health, date) = (health, date)
+        Task { await health.saveBodyMass(kg: kg, date: date) }
         dismiss()
     }
 }

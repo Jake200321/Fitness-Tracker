@@ -8,11 +8,13 @@ struct SettingsSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(HealthSync.self) private var health
+    @Environment(Cloud.self) private var cloud
     @AppStorage(Prefs.sky) private var sky = "auto"
     @AppStorage(Prefs.unit) private var unitRaw = "kg"
     @AppStorage(Prefs.resetWeekday) private var resetWeekday = 2
 
     @State private var showHealth = false
+    @State private var showAccount = false
     @State private var showWeek = false
     @State private var showZones = false
     @State private var exporting: BackupDocument?
@@ -42,6 +44,8 @@ struct SettingsSheet: View {
             Segmented(options: [("kg", "kg"), ("lbs", "lbs")], selection: $unitRaw)
 
             VStack(spacing: 0) {
+                row("person.crop.circle", "Account", value: cloud.email ?? "Not signed in") { showAccount = true }
+                RowDivider()
                 row("heart", "Apple Health", value: health.isConnected ? "Connected" : "Not connected") { showHealth = true }
                 RowDivider()
                 row("heart.text.square", "Heart rate zones", value: zonesSummary) { showZones = true }
@@ -62,12 +66,14 @@ struct SettingsSheet: View {
                 Text(message).lineupFont(.footnote).foregroundStyle(LineupColor.ink)
                     .frame(maxWidth: .infinity)
             }
-            Text("Your data stays on this phone. Export a backup now and then.")
+            Text(cloud.isSignedIn ? "Your data is on this phone and in your NeonLift account."
+                                  : "Your data stays on this phone. Sign in to keep a copy in the cloud.")
                 .lineupFont(.footnote).foregroundStyle(LineupColor.inkMuted)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
         }
         .sheet(isPresented: $showHealth) { HealthSheet() }
+        .sheet(isPresented: $showAccount) { AccountSheet() }
         .sheet(isPresented: $showWeek) { WeeklyBalanceSheet() }
         .sheet(isPresented: $showZones) { ZonesSheet() }
         .fileExporter(isPresented: Binding(get: { exporting != nil }, set: { if !$0 { exporting = nil } }),
@@ -90,7 +96,7 @@ struct SettingsSheet: View {
         .confirmationDialog("Erase all data?", isPresented: $confirmErase, titleVisibility: .visible) {
             Button("Erase everything", role: .destructive, action: eraseAll)
         } message: {
-            Text("Every session, weight and cardio entry on this phone goes. This can't be undone. Export a backup first if you might want it.")
+            Text("Every session, weight and cardio entry on this phone goes, and from your account too if you're signed in. This can't be undone. Export a backup first if you might want it.")
         }
     }
 
@@ -280,7 +286,7 @@ struct HealthSheet: View {
                 toggle("Bodyweight", "Readings from a connected scale", $readWeight)
             }
             CapsLabel(text: "NeonLift writes")
-            toggle("Lifts and HYROX sessions", "So Apple Health has your whole week", $write)
+            toggle("Workouts and bodyweight", "Lifts, HYROX, live cardio and weights you log, so Apple Health (and Google Health) has your whole week", $write)
 
             Text("Your Fitbit sends workouts to Apple Health and NeonLift reads them there. Nothing leaves your phone. To change what Apple Health shares, open the Health app → Profile → Apps → NeonLift.")
                 .lineupFont(.footnote).foregroundStyle(LineupColor.inkMuted)

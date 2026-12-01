@@ -1,5 +1,5 @@
 // Apple Health: reads workouts (your Fitbit's runs and rides land here), heart rate and bodyweight,
-// and writes finished lift and HYROX workouts back.
+// and writes finished workouts and logged bodyweight back.
 
 import Foundation
 import HealthKit
@@ -43,7 +43,7 @@ final class HealthSync {
     }
 
     private var shareTypes: Set<HKSampleType> {
-        [HKObjectType.workoutType(), HKQuantityType(.heartRate)]
+        [HKObjectType.workoutType(), HKQuantityType(.heartRate), HKQuantityType(.bodyMass)]
     }
 
     /// Asks for access (the system shows its own sheet), then syncs.
@@ -190,9 +190,10 @@ final class HealthSync {
     /// The newest scale reading, for "Use Apple Health reading".
     func latestBodyMass() async -> (kg: Double, date: Date)? {
         guard isAvailable, isConnected else { return nil }
-        return await bodyMassSamples(since: .distantPast, limit: 1).first
+        return await bodyMassSamples(since: .distantPast, limit: 10).first
     }
 
+    /// Readings from scales and other apps, newest first. NeonLift's own are left out so they don't come back in.
     private func bodyMassSamples(since: Date, limit: Int) async -> [(kg: Double, date: Date)] {
         let predicate = HKQuery.predicateForSamples(withStart: since, end: nil)
         let descriptor = HKSampleQueryDescriptor(
@@ -201,7 +202,36 @@ final class HealthSync {
             limit: limit
         )
         guard let samples = try? await descriptor.result(for: store) else { return [] }
-        return samples.map { ($0.quantity.doubleValue(for: .gramUnit(with: .kilo)), $0.startDate) }
+        let ours = Bundle.main.bundleIdentifier
+        return samples
+            .filter { $0.sourceRevision.source.bundleIdentifier != ours }
+            .map { ($0.quantity.doubleValue(for: .gramUnit(with: .kilo)), $0.startDate) }
+    }
+
+    /// Saves a weight you logged, so Apple Health (and Google Health, through it) has it.
+    /// One a day, like the app: logging again the same day replaces NeonLift's earlier reading.
+    func saveBodyMass(kg: Double, date: Date) async {
+        guard isAvailable, isConnected, Self.flag(Prefs.healthWrite) else { return }
+        let type = HKQuantityType(.bodyMass)
+        do {
+            // Connected before bodyweight could be written: ask once for the new permission.
+            if store.authorizationStatus(for: type) == .notDetermined {
+                try await store.requestAuthorization(toShare: shareTypes, read: readTypes)
+            }
+            guard store.authorizationStatus(for: type) == .sharingAuthorized else { return }
+            let cal = Calendar.current
+            let day = cal.startOfDay(for: date)
+            let sameDay = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                HKQuery.predicateForSamples(withStart: day, end: cal.date(byAdding: .day, value: 1, to: day)),
+                HKQuery.predicateForObjects(from: .default()),
+            ])
+            _ = try? await store.deleteObjects(of: type, predicate: sameDay)
+            let sample = HKQuantitySample(type: type, quantity: HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: kg),
+                                          start: date, end: date)
+            try await store.save(sample)
+        } catch {
+            lastError = error.localizedDescription
+        }
     }
 
     // MARK: Heart rate zones

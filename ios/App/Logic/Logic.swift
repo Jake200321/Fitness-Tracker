@@ -17,6 +17,8 @@ enum Prefs {
     static let healthReadHeart = "healthReadHeart"
     static let healthReadWeight = "healthReadWeight"
     static let healthWrite = "healthWrite"
+    static let skippedSignIn = "skippedSignIn"     // chose "Not now" on the log-in screen
+    static let lastCloudSync = "lastCloudSync"
     static let lastHealthSync = "lastHealthSync"
     static let seeded = "seededDefaults"
     static let hrResting = "hrResting"             // your own resting heart rate, 0 = use Apple Health or default

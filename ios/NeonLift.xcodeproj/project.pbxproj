@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1355182496D20794AB171E69 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5F440AC7DCA8F6C3F10DDC1C /* SwiftUI.framework */; };
+		80B7FB6805C1033AB95604FE /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = B1CD5EE1EB3B3C0343164937 /* Supabase */; };
 		8519AFD7E7DCE6B4092A1360 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F20B8A64341C1C5D1C0D4281 /* HealthKit.framework */; };
 		A8EB5F39EDACCC5B87CCC298 /* LineupDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 42852C250997304A519DDA96 /* LineupDesign */; };
 		C68F7AC46D87E806347542AB /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 629D60F2CC9C71E8138FA112 /* ActivityKit.framework */; };
@@ -115,6 +116,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				EE3BE96E848E66CD681DCA07 /* LineupDesign in Frameworks */,
+				80B7FB6805C1033AB95604FE /* Supabase in Frameworks */,
 				8519AFD7E7DCE6B4092A1360 /* HealthKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -220,6 +222,7 @@
 			name = NeonLift;
 			packageProductDependencies = (
 				9719D72C8358E4D55C6C082D /* LineupDesign */,
+				B1CD5EE1EB3B3C0343164937 /* Supabase */,
 			);
 			productName = NeonLift;
 			productReference = 819E36580BD2750168C473E6 /* NeonLift.app */;
@@ -280,6 +283,7 @@
 			mainGroup = 54D3D077BB63455CD800F347;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				E322B503EF86E79F27C593B1 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 				8C7A09A7571CE233C5547CDC /* XCLocalSwiftPackageReference "Packages/LineupDesign" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -637,6 +641,17 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		E322B503EF86E79F27C593B1 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		42852C250997304A519DDA96 /* LineupDesign */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -645,6 +660,11 @@
 		9719D72C8358E4D55C6C082D /* LineupDesign */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = LineupDesign;
+		};
+		B1CD5EE1EB3B3C0343164937 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E322B503EF86E79F27C593B1 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

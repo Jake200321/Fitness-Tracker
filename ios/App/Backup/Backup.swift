@@ -8,6 +8,9 @@ import UniformTypeIdentifiers
 // MARK: - Web app backup (pure parsing, unit-tested)
 
 struct WebBackup: Sendable {
+    /// Web app names that mean one of the app's default exercises.
+    static let aliases = ["curls": "bicep curl", "curl": "bicep curl", "bicep curls": "bicep curl"]
+
     struct Exercise: Sendable, Equatable { let id: String; let name: String; let colorHex: String }
     struct Session: Sendable, Equatable { let exerciseID: String; let day: DateComponents; let weightKg: Double; let reps: Int; let sets: Int }
     struct Weight: Sendable, Equatable { let day: DateComponents; let kg: Double }
@@ -151,8 +154,10 @@ enum BackupImporter {
         let cal = Calendar.current
         var exercises = existingExercises(context)
         var byWebID: [String: Exercise] = [:]
-        for e in backup.exercises {
-            if let match = exercises.first(where: { $0.name.lowercased() == e.name.lowercased() }) {
+        let used = Set(backup.sessions.map(\.exerciseID))
+        for e in backup.exercises where used.contains(e.id) { // an exercise with no sessions isn't worth adding
+            let name = WebBackup.aliases[e.name.lowercased()] ?? e.name.lowercased()
+            if let match = exercises.first(where: { $0.name.lowercased() == name }) {
                 byWebID[e.id] = match
             } else {
                 let ex = Exercise(name: e.name, tracking: .weightReps, target: 5, colorHex: e.colorHex)
