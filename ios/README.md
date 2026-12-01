@@ -54,6 +54,26 @@ Debug launch arguments (Scheme → Run → Arguments):
 
 Tests: `xcodebuild test -scheme NeonLift -destination 'platform=iOS Simulator,name=iPhone 17'`.
 
+## TestFlight
+
+App Store Connect: NeonLift (app ID 6841299883) on the Valid8 Pty Ltd team, internal group "Jake" with automatic
+distribution, so every uploaded build reaches the group's testers once Apple has processed it (10–30 minutes).
+Builds expire after 90 days.
+
+To ship a new build: bump `CURRENT_PROJECT_VERSION` in `project.yml` (each upload needs a new build number), then
+
+```bash
+xcodegen
+xcodebuild archive -project NeonLift.xcodeproj -scheme NeonLift -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath build/NeonLift.xcarchive -allowProvisioningUpdates
+xcodebuild -exportArchive -archivePath build/NeonLift.xcarchive -exportOptionsPlist ExportOptions.plist \
+  -exportPath build/export -allowProvisioningUpdates
+```
+
+`ExportOptions.plist` uses method `app-store-connect`, destination `upload`, team `L2A9XPTY82`, automatic signing.
+The app is iPhone only (`TARGETED_DEVICE_FAMILY: "1"` on both targets); claiming iPad would make Apple require
+every orientation.
+
 ## Fitbit and Apple Health
 
 Fitbit's own Web API was switched off on 2 November 2026, so NeonLift doesn't talk to Fitbit directly. Your Fitbit
