@@ -146,10 +146,10 @@ struct LogCardioSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query private var exercises: [Exercise]
-    @State private var type: CardioType = .run
+    @State private var type: CardioType = .bike
     @State private var date = Date()
-    @State private var distance = 5.0  // km, or metres for row and SkiErg
-    @State private var seconds = 1800.0
+    @State private var distance = 15.0  // km, or metres for row and SkiErg
+    @State private var seconds = 2700.0
 
     private var metresMode: Bool { type == .row || type == .ski }
     private var metres: Double { metresMode ? distance : distance * 1000 }
@@ -166,12 +166,13 @@ struct LogCardioSheet: View {
         SheetBody {
             SheetHeader(title: "Log cardio", onCancel: { dismiss() }, primaryTitle: "Save",
                         primaryEnabled: seconds > 0, onPrimary: save)
-            Segmented(options: [(.run, "Run"), (.row, "Row"), (.ski, "SkiErg"), (.ride, "Ride"), (.walk, "Walk")],
-                      selection: $type)
+            CardioTypeGrid(selection: $type)
             DateRow(date: $date)
-            StepperBox(label: "Distance", value: $distance, step: metresMode ? 100 : (type == .ride ? 0.5 : 0.1),
+            StepperBox(label: type == .bike ? "Distance (if your bike shows one)" : "Distance", value: $distance,
+                       step: metresMode ? 100 : (type == .ride || type == .bike ? 0.5 : 0.1),
                        unit: metresMode ? "m" : "km", decimals: metresMode ? 0 : 2, name: "distance", height: 56, fontSize: 32)
-            TimeField(label: "Time", seconds: $seconds, showHours: type == .ride || type == .walk || seconds >= 3600)
+            TimeField(label: "Time", seconds: $seconds,
+                      showHours: type == .ride || type == .bike || type == .walk || seconds >= 3600)
             VStack(spacing: 4) {
                 Text(Fmt.pace(seconds: seconds, metres: metres, type: type) ?? "—").lineupFont(.title).monospacedDigit()
                 Text(station != nil ? "This also counts as your HYROX \(station!.name) time."

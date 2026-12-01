@@ -6,6 +6,7 @@ import LineupDesign
 struct NeonLiftApp: App {
     let container: ModelContainer
     @State private var health = HealthSync()
+    @State private var heart = HeartRateMonitor()
 
     init() {
         let args = ProcessInfo.processInfo.arguments
@@ -28,6 +29,7 @@ struct NeonLiftApp: App {
         WindowGroup {
             RootView()
                 .environment(health)
+                .environment(heart)
                 .preferredColorScheme(.dark)
         }
         .modelContainer(container)

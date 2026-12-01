@@ -14,7 +14,13 @@ struct SettingsSheet: View {
 
     @State private var showHealth = false
     @State private var showWeek = false
+    @State private var showZones = false
     @State private var exporting: BackupDocument?
+
+    private var zonesSummary: String {
+        let z = HeartZones.current()
+        return "\(z.fatBurnFrom) · \(z.cardioFrom) · \(z.peakFrom)"
+    }
     @State private var importing = false
     @State private var confirmErase = false
     @State private var message: String?
@@ -37,6 +43,8 @@ struct SettingsSheet: View {
 
             VStack(spacing: 0) {
                 row("heart", "Apple Health", value: health.isConnected ? "Connected" : "Not connected") { showHealth = true }
+                RowDivider()
+                row("heart.text.square", "Heart rate zones", value: zonesSummary) { showZones = true }
                 RowDivider()
                 row("pentagon", "Weekly balance", value: "Resets \(Fmt.weekdayName(resetWeekday))") { showWeek = true }
                 RowDivider()
@@ -61,6 +69,7 @@ struct SettingsSheet: View {
         }
         .sheet(isPresented: $showHealth) { HealthSheet() }
         .sheet(isPresented: $showWeek) { WeeklyBalanceSheet() }
+        .sheet(isPresented: $showZones) { ZonesSheet() }
         .fileExporter(isPresented: Binding(get: { exporting != nil }, set: { if !$0 { exporting = nil } }),
                       document: exporting, contentType: .json,
                       defaultFilename: "neonlift-backup-\(Date.now.formatted(.iso8601.year().month().day()))") { result in
@@ -286,7 +295,7 @@ struct HealthSheet: View {
                 Text(note).lineupFont(.footnote).foregroundStyle(LineupColor.inkMuted)
             }
         }
-        .tint(LineupColor.fillSelected)
+        .tint(Color(css: "#7cf0b0"))
         .frame(minHeight: 56)
     }
 }

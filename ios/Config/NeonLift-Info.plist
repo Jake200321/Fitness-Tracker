@@ -20,15 +20,23 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>NeonLift reads live heart rate from your Fitbit (or any Bluetooth heart rate monitor) during cardio sessions.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>NeonLift reads your workouts (including runs and rides from your Fitbit), heart rate and bodyweight from Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>NeonLift saves your lift and HYROX sessions to Apple Health so it has your whole week.</string>
+	<string>NeonLift saves your lift, HYROX and cardio sessions to Apple Health so it has your whole week.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

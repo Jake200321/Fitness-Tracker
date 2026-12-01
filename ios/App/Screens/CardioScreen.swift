@@ -7,8 +7,12 @@ struct CardioScreen: View {
     @Query(sort: \CardioSession.date, order: .reverse) private var sessions: [CardioSession]
     @Environment(HealthSync.self) private var health
     @AppStorage(Prefs.resetWeekday) private var resetWeekday = 2
+    @AppStorage(Prefs.showOnIsland) private var showOnIsland = true
     @State private var showLog = false
     @State private var showHealth = false
+    @State private var showStart = false
+    @State private var pendingType: CardioType?
+    @State private var liveSession: LiveSession?
 
     var body: some View {
         NavigationStack {
@@ -20,9 +24,12 @@ struct CardioScreen: View {
                 let samePoint = lastStart.addingTimeInterval(Date.now.timeIntervalSince(since))
                 let lastWeek = sessions.filter { $0.date >= lastStart && $0.date < samePoint }
                 hero(week: week, lastWeek: lastWeek)
-                Button("Log cardio") { showLog = true }
+                Button { showStart = true } label: { Label("Start cardio", systemImage: "play.fill") }
                     .buttonStyle(LineupPressStyle(.primary))
-                    .padding(.bottom, 6)
+                Button("Log a past session") { showLog = true }
+                    .buttonStyle(LineupPressStyle(.plain))
+                    .lineupFont(.footnote).fontWeight(.semibold)
+                    .foregroundStyle(LineupColor.ink)
                 if sessions.isEmpty {
                     emptyPanel
                 } else {
@@ -43,6 +50,15 @@ struct CardioScreen: View {
         }
         .sheet(isPresented: $showLog) { LogCardioSheet() }
         .sheet(isPresented: $showHealth) { HealthSheet() }
+        .sheet(isPresented: $showStart, onDismiss: {
+            if let type = pendingType {
+                pendingType = nil
+                liveSession = LiveSession(type: type, zones: HeartZones.current(), showOnIsland: showOnIsland)
+            }
+        }) {
+            StartCardioSheet { pendingType = $0 }
+        }
+        .fullScreenCover(item: $liveSession) { LiveSessionView(session: $0) }
     }
 
     @Environment(\.modelContext) private var context
@@ -193,6 +209,7 @@ struct CardioDetail: View {
             let stats: [(String, String, String)] = [
                 ("Time", Fmt.clock(session.seconds), ""),
                 session.avgHeartRate.map { ("Heart rate", "\(Int($0.rounded()))", " bpm avg") },
+                session.maxHeartRate.map { ("Max heart rate", "\(Int($0.rounded()))", " bpm") },
                 session.climbMetres.map { ("Climb", "\(Int($0.rounded()))", " m") },
                 session.energyKcal.map { ("Energy", "\(Int($0.rounded()))", " kcal") },
             ].compactMap { $0 }
@@ -210,9 +227,15 @@ struct CardioDetail: View {
                     }
                 }
             }
+            if let zs = session.zoneSeconds, zs.reduce(0, +) > 0 {
+                GlassPanel("Time in zones", icon: "clock") {
+                    ZoneBar(seconds: zs).frame(height: 14)
+                    ZoneLegend(zones: HeartZones.current(), seconds: zs)
+                }
+            }
             Text(session.source == .health
                  ? "From \(session.sourceName ?? "Apple Health"), via Apple Health"
-                 : "Logged by hand")
+                 : session.source == .live ? "Recorded live in NeonLift with your Fitbit's heart rate" : "Logged by hand")
                 .lineupFont(.footnote).foregroundStyle(LineupColor.inkMuted)
             if session.source != .health {
                 Button("Delete session", role: .destructive) { confirmDelete = true }

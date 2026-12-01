@@ -21,11 +21,13 @@ enum Tracking: String, Codable, CaseIterable, Sendable {
 }
 
 enum CardioType: String, Codable, CaseIterable, Sendable {
-    case run, ride, walk, row, ski, other
+    /// `bike` is an indoor or exercise bike; `ride` is cycling outdoors.
+    case bike, run, ride, walk, row, ski, other
 }
 
 enum DataSource: String, Codable, Sendable {
-    case manual, health, imported
+    /// `live` is a session recorded in NeonLift with live heart rate.
+    case manual, health, imported, live
 }
 
 @Model
@@ -157,6 +159,9 @@ final class CardioSession {
     var metres: Double = 0
     var seconds: Double = 0
     var avgHeartRate: Double?
+    var maxHeartRate: Double?
+    /// Seconds below zones, in fat burn, cardio and peak (live sessions).
+    var zoneSeconds: [Double]?
     var energyKcal: Double?
     var climbMetres: Double?
     var sourceRaw: String = DataSource.manual.rawValue

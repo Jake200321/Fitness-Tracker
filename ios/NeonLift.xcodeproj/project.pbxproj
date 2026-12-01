@@ -7,11 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1355182496D20794AB171E69 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5F440AC7DCA8F6C3F10DDC1C /* SwiftUI.framework */; };
 		8519AFD7E7DCE6B4092A1360 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F20B8A64341C1C5D1C0D4281 /* HealthKit.framework */; };
+		A8EB5F39EDACCC5B87CCC298 /* LineupDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 42852C250997304A519DDA96 /* LineupDesign */; };
+		C68F7AC46D87E806347542AB /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 629D60F2CC9C71E8138FA112 /* ActivityKit.framework */; };
+		CC89095F7A8AD6EFC4E926D3 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4963AD7FB1C79555074682B7 /* WidgetKit.framework */; };
+		E5D7EC6EE17172CEF45B12E3 /* NeonLiftWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CCAF9EE786D816EE208DF5BE /* NeonLiftWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		EE3BE96E848E66CD681DCA07 /* LineupDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 9719D72C8358E4D55C6C082D /* LineupDesign */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		F28B7AA37CA81BDC6EACD24F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98EA6D9B5FB90C9D50D7495D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 810FEC7BB0FFEC89089895C5;
+			remoteInfo = NeonLiftWidgets;
+		};
 		FF1367534016D4DDAA820800 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 98EA6D9B5FB90C9D50D7495D /* Project object */;
@@ -21,10 +33,28 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		DAFDAD0B136D41A5868DFD2E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E5D7EC6EE17172CEF45B12E3 /* NeonLiftWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		4963AD7FB1C79555074682B7 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		5F440AC7DCA8F6C3F10DDC1C /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		629D60F2CC9C71E8138FA112 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
 		7D0E807CBB189F03BD4916C2 /* LineupDesign */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LineupDesign; path = Packages/LineupDesign; sourceTree = SOURCE_ROOT; };
 		819E36580BD2750168C473E6 /* NeonLift.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NeonLift.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		844C79E134B5E4341DB8EB6E /* NeonLiftTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NeonLiftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CCAF9EE786D816EE208DF5BE /* NeonLiftWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NeonLiftWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F20B8A64341C1C5D1C0D4281 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -39,6 +69,15 @@
 			path = NeonLiftTests;
 			sourceTree = "<group>";
 		};
+		2538AC2034E48EA7A0B1E55E /* Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
 		513D096BD5302D88D226F264 /* App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			explicitFileTypes = {
@@ -48,9 +87,29 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		7B5BBC441C14CE7754BE7A69 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B99C77675521B3C3C7D4A46D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A8EB5F39EDACCC5B87CCC298 /* LineupDesign in Frameworks */,
+				CC89095F7A8AD6EFC4E926D3 /* WidgetKit.framework in Frameworks */,
+				1355182496D20794AB171E69 /* SwiftUI.framework in Frameworks */,
+				C68F7AC46D87E806347542AB /* ActivityKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C1354D104174B917BDD0E44C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -68,7 +127,9 @@
 			children = (
 				513D096BD5302D88D226F264 /* App */,
 				D7A2F279F004ED918ECF20D4 /* Packages */,
+				7B5BBC441C14CE7754BE7A69 /* Shared */,
 				835F2F6210BE3FC78DA8D38B /* Tests */,
+				2538AC2034E48EA7A0B1E55E /* Widget */,
 				67A035068F3ABB5106317050 /* Frameworks */,
 				CDBA73B7B1AFBFB03FEE07C0 /* Products */,
 			);
@@ -77,7 +138,10 @@
 		67A035068F3ABB5106317050 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				629D60F2CC9C71E8138FA112 /* ActivityKit.framework */,
 				F20B8A64341C1C5D1C0D4281 /* HealthKit.framework */,
+				5F440AC7DCA8F6C3F10DDC1C /* SwiftUI.framework */,
+				4963AD7FB1C79555074682B7 /* WidgetKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -95,6 +159,7 @@
 			children = (
 				819E36580BD2750168C473E6 /* NeonLift.app */,
 				844C79E134B5E4341DB8EB6E /* NeonLiftTests.xctest */,
+				CCAF9EE786D816EE208DF5BE /* NeonLiftWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -110,6 +175,30 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		810FEC7BB0FFEC89089895C5 /* NeonLiftWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 22B384D79B04B27C94F94B69 /* Build configuration list for PBXNativeTarget "NeonLiftWidgets" */;
+			buildPhases = (
+				40176C44A912A9DD2EE33F61 /* Sources */,
+				9FAD123FFD0BF94FDDF54B17 /* Resources */,
+				B99C77675521B3C3C7D4A46D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7B5BBC441C14CE7754BE7A69 /* Shared */,
+				2538AC2034E48EA7A0B1E55E /* Widget */,
+			);
+			name = NeonLiftWidgets;
+			packageProductDependencies = (
+				42852C250997304A519DDA96 /* LineupDesign */,
+			);
+			productName = NeonLiftWidgets;
+			productReference = CCAF9EE786D816EE208DF5BE /* NeonLiftWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		B6133F863D1D9E2AEA36D999 /* NeonLift */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A75CBB20AE56B99FF46ECE44 /* Build configuration list for PBXNativeTarget "NeonLift" */;
@@ -117,13 +206,16 @@
 				8F421DB35D0CCF443F9CA452 /* Sources */,
 				F3A0F46320B2322F8FF08386 /* Resources */,
 				C1354D104174B917BDD0E44C /* Frameworks */,
+				DAFDAD0B136D41A5868DFD2E /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				064E7273F261D16832D15F28 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				513D096BD5302D88D226F264 /* App */,
+				7B5BBC441C14CE7754BE7A69 /* Shared */,
 			);
 			name = NeonLift;
 			packageProductDependencies = (
@@ -164,6 +256,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					810FEC7BB0FFEC89089895C5 = {
+						DevelopmentTeam = L2A9XPTY82;
+						ProvisioningStyle = Automatic;
+					};
 					B6133F863D1D9E2AEA36D999 = {
 						DevelopmentTeam = L2A9XPTY82;
 						ProvisioningStyle = Automatic;
@@ -192,6 +288,7 @@
 			projectRoot = "";
 			targets = (
 				B6133F863D1D9E2AEA36D999 /* NeonLift */,
+				810FEC7BB0FFEC89089895C5 /* NeonLiftWidgets */,
 				CFEACD6C1A47B142EE8086FF /* NeonLiftTests */,
 			);
 		};
@@ -199,6 +296,13 @@
 
 /* Begin PBXResourcesBuildPhase section */
 		01B842C2AFD5576E06C6B697 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9FAD123FFD0BF94FDDF54B17 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -215,6 +319,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		40176C44A912A9DD2EE33F61 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		64F2F7FFAA7B2D5A2B4F3FF2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -232,6 +343,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		064E7273F261D16832D15F28 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 810FEC7BB0FFEC89089895C5 /* NeonLiftWidgets */;
+			targetProxy = F28B7AA37CA81BDC6EACD24F /* PBXContainerItemProxy */;
+		};
 		F7B9A0DFEE0D7FE7125ED784 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = B6133F863D1D9E2AEA36D999 /* NeonLift */;
@@ -254,6 +370,21 @@
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NeonLift.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NeonLift";
+			};
+			name = Debug;
+		};
+		0D0300DCC50EEF03D3DD1604 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = "Config/NeonLiftWidgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).widgets";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -362,6 +493,21 @@
 			};
 			name = Release;
 		};
+		641303C0CB9DC4942BA4E20F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = "Config/NeonLiftWidgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).widgets";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		CD899CDD2D6C3D276E6321A7 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -455,6 +601,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		22B384D79B04B27C94F94B69 /* Build configuration list for PBXNativeTarget "NeonLiftWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0D0300DCC50EEF03D3DD1604 /* Debug */,
+				641303C0CB9DC4942BA4E20F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		A75CBB20AE56B99FF46ECE44 /* Build configuration list for PBXNativeTarget "NeonLift" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -483,6 +638,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		42852C250997304A519DDA96 /* LineupDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LineupDesign;
+		};
 		9719D72C8358E4D55C6C082D /* LineupDesign */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = LineupDesign;

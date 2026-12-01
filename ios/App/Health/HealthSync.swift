@@ -37,7 +37,13 @@ final class HealthSync {
             HKQuantityType(.distanceCycling),
             HKQuantityType(.distanceRowing),
             HKQuantityType(.distanceCrossCountrySkiing),
+            HKQuantityType(.restingHeartRate),
+            HKCharacteristicType(.dateOfBirth),
         ]
+    }
+
+    private var shareTypes: Set<HKSampleType> {
+        [HKObjectType.workoutType(), HKQuantityType(.heartRate)]
     }
 
     /// Asks for access (the system shows its own sheet), then syncs.
@@ -47,7 +53,7 @@ final class HealthSync {
             return
         }
         do {
-            try await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: readTypes)
+            try await store.requestAuthorization(toShare: shareTypes, read: readTypes)
             UserDefaults.standard.set(true, forKey: Prefs.healthConnected)
             lastError = nil
             await sync(context)
@@ -73,6 +79,7 @@ final class HealthSync {
         var added = 0
         if Self.flag(Prefs.healthReadWorkouts) { added += await importWorkouts(context, since: since) }
         if Self.flag(Prefs.healthReadWeight) { await importBodyMass(context, since: since) }
+        if Self.flag(Prefs.healthReadHeart) { await readZoneInputs() }
         lastNewCount = added
         UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Prefs.lastHealthSync)
         try? context.save()
@@ -94,15 +101,27 @@ final class HealthSync {
             lastError = error.localizedDescription
             return 0
         }
-        let known = Set(((try? context.fetch(FetchDescriptor<CardioSession>())) ?? []).compactMap(\.healthID))
+        let existing = (try? context.fetch(FetchDescriptor<CardioSession>())) ?? []
+        let known = Set(existing.compactMap(\.healthID))
         let ours = Bundle.main.bundleIdentifier
         let readHeart = Self.flag(Prefs.healthReadHeart)
         var added = 0
         for w in workouts {
             if w.sourceRevision.source.bundleIdentifier == ours { continue }
-            guard let type = Self.cardioType(w.workoutActivityType) else { continue }
+            let indoor = (w.metadata?[HKMetadataKeyIndoorWorkout] as? NSNumber)?.boolValue ?? false
+            guard let type = Self.cardioType(w.workoutActivityType, indoor: indoor) else { continue }
             let id = w.uuid.uuidString
             if known.contains(id) { continue }
+            // A session you recorded live in NeonLift that your Fitbit also logged: fill in, don't duplicate.
+            if let twin = existing.first(where: { $0.healthID == nil && $0.source != .health
+                && Self.overlap($0.date, $0.seconds, w.startDate, w.duration) > 0.5 }) {
+                twin.healthID = id
+                if twin.metres <= 0 { twin.metres = Self.distance(w) ?? 0 }
+                if twin.energyKcal == nil, let kcal = w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity() {
+                    twin.energyKcal = kcal.doubleValue(for: .kilocalorie())
+                }
+                continue
+            }
             let session = CardioSession(date: w.startDate, type: type, metres: Self.distance(w) ?? 0,
                                         seconds: w.duration, source: .health)
             session.healthID = id
@@ -122,10 +141,18 @@ final class HealthSync {
         return added
     }
 
-    nonisolated static func cardioType(_ type: HKWorkoutActivityType) -> CardioType? {
+    /// Share of the shorter session that overlaps the other, 0–1.
+    nonisolated static func overlap(_ aStart: Date, _ aSeconds: Double, _ bStart: Date, _ bSeconds: Double) -> Double {
+        let start = max(aStart, bStart)
+        let end = min(aStart.addingTimeInterval(aSeconds), bStart.addingTimeInterval(bSeconds))
+        let shorter = max(min(aSeconds, bSeconds), 1)
+        return max(0, end.timeIntervalSince(start)) / shorter
+    }
+
+    nonisolated static func cardioType(_ type: HKWorkoutActivityType, indoor: Bool = false) -> CardioType? {
         switch type {
         case .running: .run
-        case .cycling: .ride
+        case .cycling: indoor ? .bike : .ride
         case .walking, .hiking: .walk
         case .rowing: .row
         case .crossCountrySkiing: .ski
@@ -177,7 +204,56 @@ final class HealthSync {
         return samples.map { ($0.quantity.doubleValue(for: .gramUnit(with: .kilo)), $0.startDate) }
     }
 
+    // MARK: Heart rate zones
+
+    /// Latest resting heart rate and 220 − age, kept for the zone settings.
+    private func readZoneInputs() async {
+        let predicate = HKQuery.predicateForSamples(withStart: Calendar.current.date(byAdding: .day, value: -30, to: .now), end: nil)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.restingHeartRate), predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)],
+            limit: 1
+        )
+        if let rest = try? await descriptor.result(for: store).first {
+            let bpm = Int(rest.quantity.doubleValue(for: .count().unitDivided(by: .minute())).rounded())
+            UserDefaults.standard.set(bpm, forKey: Prefs.hrRestingHealth)
+        }
+        if let dob = try? store.dateOfBirthComponents().date,
+           let age = Calendar.current.dateComponents([.year], from: dob, to: .now).year, age > 10 {
+            UserDefaults.standard.set(220 - age, forKey: Prefs.hrMaxHealth)
+        }
+    }
+
     // MARK: Writing
+
+    /// Saves a live cardio session with its heart rate samples.
+    func saveCardio(type: CardioType, start: Date, end: Date, samples: [(date: Date, bpm: Int)]) async {
+        guard isAvailable, isConnected, Self.flag(Prefs.healthWrite) else { return }
+        let config = HKWorkoutConfiguration()
+        switch type {
+        case .bike: config.activityType = .cycling; config.locationType = .indoor
+        case .ride: config.activityType = .cycling; config.locationType = .outdoor
+        case .run: config.activityType = .running
+        case .walk: config.activityType = .walking
+        case .row: config.activityType = .rowing
+        case .ski: config.activityType = .crossCountrySkiing
+        case .other: config.activityType = .mixedCardio
+        }
+        let builder = HKWorkoutBuilder(healthStore: store, configuration: config, device: .local())
+        let unit = HKUnit.count().unitDivided(by: .minute())
+        let hr = HKQuantityType(.heartRate)
+        let hrSamples: [HKSample] = samples.map {
+            HKQuantitySample(type: hr, quantity: HKQuantity(unit: unit, doubleValue: Double($0.bpm)), start: $0.date, end: $0.date)
+        }
+        do {
+            try await builder.beginCollection(at: start)
+            if !hrSamples.isEmpty { try await builder.addSamples(hrSamples) }
+            try await builder.endCollection(at: max(end, start.addingTimeInterval(60)))
+            _ = try await builder.finishWorkout()
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
 
     /// Saves a finished workout so Apple Health has the whole week.
     func saveWorkout(start: Date, end: Date, hyrox: Bool) async {

@@ -22,6 +22,20 @@
                ReferencedContainer = "container:NeonLift.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "810FEC7BB0FFEC89089895C5"
+               BuildableName = "NeonLiftWidgets.appex"
+               BlueprintName = "NeonLiftWidgets"
+               ReferencedContainer = "container:NeonLift.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

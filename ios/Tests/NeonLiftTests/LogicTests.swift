@@ -61,6 +61,34 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date {
     #expect(slower?.text == "4 s slower than last time")
 }
 
+@Test func fitbitZonesFromHeartRateReserve() {
+    let z = HeartZones(resting: 58, maximum: 190)
+    #expect(z.fatBurnFrom == 111)
+    #expect(z.cardioFrom == 138)
+    #expect(z.peakFrom == 171)
+    #expect(z.zone(for: 110) == .below)
+    #expect(z.zone(for: 111) == .fatBurn)
+    #expect(z.zone(for: 137) == .fatBurn)
+    #expect(z.zone(for: 138) == .cardio)
+    #expect(z.zone(for: 171) == .peak)
+    #expect(z.range(.cardio) == "138–170")
+    #expect(z.range(.peak) == "171+")
+    #expect(HeartZone.cardio.label == "Zone 2 · Cardio")
+}
+
+@Test func bluetoothHeartRateParsing() {
+    #expect(HeartRateMonitor.parse(Data([0x00, 142])) == 142)            // 8-bit value
+    #expect(HeartRateMonitor.parse(Data([0x01, 0x2C, 0x01])) == 300)     // 16-bit value
+    #expect(HeartRateMonitor.parse(Data([0x16, 128, 0x10, 0x03])) == 128) // with RR intervals after
+    #expect(HeartRateMonitor.parse(Data([0x01, 0x2C])) == nil)           // truncated
+}
+
+@Test func liveAndFitbitSessionsOverlap() {
+    let start = date(2026, 12, 1, 18)
+    #expect(HealthSync.overlap(start, 2700, start.addingTimeInterval(60), 2600) > 0.9)
+    #expect(HealthSync.overlap(start, 1800, start.addingTimeInterval(3600), 1800) == 0)
+}
+
 @Test func neonColoursMapToLineup() {
     #expect(Accent.fromNeon("#00f0ff") == "#4de3ff")
     #expect(Accent.fromNeon("#39FF14") == "#7cf0b0")

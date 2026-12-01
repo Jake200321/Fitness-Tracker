@@ -19,6 +19,26 @@ enum Prefs {
     static let healthWrite = "healthWrite"
     static let lastHealthSync = "lastHealthSync"
     static let seeded = "seededDefaults"
+    static let hrResting = "hrResting"             // your own resting heart rate, 0 = use Apple Health or default
+    static let hrMax = "hrMax"                     // your own maximum, 0 = use age from Apple Health or default
+    static let hrRestingHealth = "hrRestingHealth" // latest resting heart rate from Apple Health
+    static let hrMaxHealth = "hrMaxHealth"         // 220 − age, from Apple Health's date of birth
+    static let showOnIsland = "showOnIsland"
+}
+
+extension HeartZones {
+    static let defaultResting = 60
+    static let defaultMaximum = 190
+
+    /// Your setting, else Apple Health, else 60 and 190.
+    static func current(_ d: UserDefaults = .standard) -> HeartZones {
+        func pick(_ own: String, _ health: String, _ fallback: Int) -> Int {
+            let o = d.integer(forKey: own), h = d.integer(forKey: health)
+            return o > 0 ? o : h > 0 ? h : fallback
+        }
+        return HeartZones(resting: pick(Prefs.hrResting, Prefs.hrRestingHealth, defaultResting),
+                          maximum: pick(Prefs.hrMax, Prefs.hrMaxHealth, defaultMaximum))
+    }
 }
 
 /// Sessions per spoke that fill it on the weekly radar.
@@ -75,7 +95,7 @@ enum Fmt {
     static func pace(seconds: Double, metres: Double, type: CardioType) -> String? {
         guard seconds > 0, metres > 0 else { return nil }
         switch type {
-        case .ride: return "\(num(metres / 1000 / (seconds / 3600))) km/h"
+        case .ride, .bike: return "\(num(metres / 1000 / (seconds / 3600))) km/h"
         case .row, .ski: return "\(clock(seconds / (metres / 500))) /500 m"
         default: return "\(clock(seconds / (metres / 1000))) /km"
         }
@@ -287,6 +307,7 @@ extension Exercise {
 extension CardioType {
     var label: String {
         switch self {
+        case .bike: "Indoor bike"
         case .run: "Run"
         case .ride: "Ride"
         case .walk: "Walk"
@@ -298,6 +319,7 @@ extension CardioType {
 
     var symbol: String {
         switch self {
+        case .bike: "figure.indoor.cycle"
         case .run: "figure.run"
         case .ride: "figure.outdoor.cycle"
         case .walk: "figure.walk"
